@@ -1,0 +1,82 @@
+flowchart LR
+    %% FortiGate NSI on GCP. One FortiGate, unmanaged instance group, forwarding
+    %% rule and intercept deployment is created per zone in var.zones; two zones
+    %% are shown. Names assume the default prefix "fgt-nsi".
+
+    subgraph CONSUMER["Consumer side · workload VPCs"]
+        direction TB
+        subgraph DEMO["Demo workload · deploy_web_servers = true"]
+            direction TB
+            WEB["Web VPC · 10.12.0.0/24<br/>Debian 12 web servers<br/>Apache · iperf3"]
+            WEB2["Web2 VPC · 10.13.0.0/24<br/>Debian 12 web servers<br/>Apache · iperf3"]
+            WEB <-->|VPC peering| WEB2
+        end
+        OWN["Your VPCs<br/>CONSUMER_NETWORKS"]
+    end
+
+    subgraph NSI["NSI · created by setup-nsi.sh"]
+        direction TB
+        FWP["Global network firewall policy<br/>newfgt-nsi<br/>rule 10 ingress · rule 11 egress<br/>0.0.0.0/0 → apply profile group"]
+        SPG["Security profile group (org)<br/>&lt;project&gt;-ftnt-spg1<br/>+ custom intercept profile -sp1"]
+        EPG["Intercept endpoint group<br/>newfgt-nsi-ftnt-epg"]
+        DG["Intercept deployment group<br/>newfgt-nsi-ftnt-dg"]
+        DEP["Intercept deployments<br/>fgt-nsi-&lt;zone&gt; · one per zone"]
+        FWP --> SPG --> EPG --> DG --> DEP
+    end
+
+    subgraph PRODUCER["Producer side · Inspection VPC · 10.50.160.0/24"]
+        direction TB
+        subgraph LB["Internal passthrough load balancer"]
+            direction TB
+            FR["Forwarding rules<br/>fgt-&lt;zone&gt; · UDP 6081<br/>reserved IP per zone"]
+            BES["Backend service (UDP)<br/>session affinity CLIENT_IP<br/>health check TCP 8080"]
+            FR --> BES
+        end
+        subgraph ZA["Zone A"]
+            FGT_A["FortiGate-VM<br/>unmanaged instance group"]
+        end
+        subgraph ZB["Zone B"]
+            FGT_B["FortiGate-VM<br/>unmanaged instance group"]
+        end
+        NAT["Cloud NAT"]
+        BES --> FGT_A
+        BES --> FGT_B
+    end
+
+    subgraph MGMT["Management VPC · 10.50.180.0/24"]
+        MGMT_NET["port2 · external IP per FortiGate"]
+    end
+
+    ADMIN(["Admin"])
+    FORTICARE(["FortiCare / FortiGuard<br/>FortiFlex licensing"])
+
+    %% Associations made per VPC by setup-nsi.sh
+    FWP -. "policy association" .-> CONSUMER
+    EPG -. "endpoint group association" .-> CONSUMER
+    DEP -->|references| FR
+
+    %% Intercepted traffic
+    CONSUMER ==>|"intercepted traffic<br/>Geneve UDP 6081"| FR
+
+    %% Management and egress
+    ADMIN -->|"HTTPS 8443 · SSH 22"| MGMT_NET
+    MGMT_NET --- FGT_A
+    MGMT_NET --- FGT_B
+    FGT_A -.-> NAT
+    FGT_B -.-> NAT
+    NAT -.-> FORTICARE
+
+    %% Styling
+    classDef ext fill:#f3e5f5,stroke:#7b1fa2
+    classDef fgt fill:#ffecb3,stroke:#ef6c00
+    classDef lb fill:#c8e6c9,stroke:#2e7d32
+    classDef nsi fill:#ffcdd2,stroke:#c62828
+    classDef workload fill:#e1f5fe,stroke:#0277bd
+    classDef net fill:#b3e5fc,stroke:#0277bd
+
+    class ADMIN,FORTICARE ext
+    class FGT_A,FGT_B fgt
+    class FR,BES,NAT lb
+    class FWP,SPG,EPG,DG,DEP nsi
+    class WEB,WEB2,OWN workload
+    class MGMT_NET net
