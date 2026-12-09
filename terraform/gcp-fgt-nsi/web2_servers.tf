@@ -3,7 +3,7 @@ resource "google_compute_instance" "web2_servers" {
   for_each = { for zone in keys(var.zones) : zone => "fgt-nsi-web2-${replace(zone, "-", "")}" if var.deploy_web_servers }
 
   name                      = each.value
-  machine_type              = "e2-small"
+  machine_type              = "e2-micro"
   zone                      = each.key
   allow_stopping_for_update = true
 
