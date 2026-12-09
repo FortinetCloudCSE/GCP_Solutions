@@ -1,0 +1,72 @@
+# Example Terraform variables file for FortiGate NSI deployment
+# Copy this file to terraform.tfvars and customize the values
+
+# Required Variables
+project_id      = "your-gcp-project-id"
+# Required only when nsi_security_profile_scope = "organization".
+# organization_id = "your-gcp-organization-id"
+region          = "us-central1"
+prefix          = "fgt-nsi"
+
+# FortiGate Configuration
+fortigate_license_type    = "payg"  # Options: "payg" or "byol"
+fortigate_version         = "76"    # Image family fortigate-<version>-<license_type>, e.g. "76" or "80"
+
+# Optional: pin a specific image instead of the latest in the family.
+# Overrides fortigate_version and fortigate_license_type.
+# 7.6.8 BYOL is projects/fortigcp-project-001/global/images/fortinet-fgt-768-20261016-001-w-license
+# fortigate_vm_image      = "projects/fortigcp-project-001/global/images/fortinet-fgt-748-20250529-001-w-license"
+# n1-standard, n2-standard, and n2d-standard use pd-standard boot disks.
+# c3d-standard, c4-standard, and c4a-standard use hyperdisk-balanced.
+# Examples: n1-standard-4, n2d-standard-4, c3d-standard-4.
+fortigate_machine_type    = "c4-standard-4"
+fortigate_instance_count  = 3
+
+# Each zone is listed once, with optional per-instance settings.
+# Zone keys must be in the selected region. PAYG needs no FortiFlex token.
+# For FortiFlex, add flx_tok inside the applicable zone entry.
+zones = {
+  "us-central1-a" = {}
+  "us-central1-b" = {}
+  "us-central1-c" = {}
+}
+
+# Admin Configuration
+admin_port     = 8443
+admin_password = "YourSecurePasswordHere!"
+
+# Demo workload (optional)
+# Set to false to deploy only the FortiGate NSI side, without the web/web2 VPCs,
+# NCC demo spokes and web server VMs. Set nsi_consumer_vpc_names to inspect
+# existing workload VPCs.
+# deploy_web_servers = true
+# To connect existing VPCs through the same full mesh NCC hub:
+# ncc_existing_vpc_names = ["two-gke-a-vpc", "two-gke-b-vpc"]
+# To attach the NSI endpoint group and firewall policy to existing VPCs:
+# nsi_consumer_vpc_names = ["two-gke-a-vpc", "two-gke-b-vpc"]
+# Optional: prefix for security profile names. The default is project_id.
+# nsi_name_prefix = "my-project"
+# Profiles and groups default to project scope. Organization scope requires
+# roles/networksecurity.securityProfileAdmin on the organization.
+# nsi_security_profile_scope = "organization"
+
+# Network Configuration (optional customization)
+# inspection_subnet_cidr  = "10.50.160.0/24"
+# management_subnet_cidr  = "10.50.180.0/24"
+# web_subnet_cidr        = "10.12.0.0/24"
+
+# Load Balancer Configuration (optional)
+# health_check_port = 8080
+# geneve_port      = 6081
+
+# Optional Settings
+# enable_private_google_access = true
+
+# Additional tags (optional)
+# tags = {
+#   environment = "production"
+#   team       = "networking"
+# }
+
+# Place optional admin_port, admin_password, fmg, fmg_ip, or custom_metadata
+# overrides in the corresponding zones entry above.

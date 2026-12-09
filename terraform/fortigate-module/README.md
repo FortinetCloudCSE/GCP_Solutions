@@ -70,7 +70,7 @@ management entry. Its FGCP configuration remains in its own `fgt.tpl`.
 
 ## Example: one VM per NSI zone
 
-The `gcp-nsi-umig` template can generate `instances` from its zones. Its NSI
+The `gcp-fgt-nsi` template generates `instances` from its zones. Its NSI
 resources and load balancer remain in the caller.
 
 ```hcl
@@ -82,7 +82,7 @@ module "fortigates" {
   fortigate_vm_image     = var.fortigate_vm_image == "" ? null : var.fortigate_vm_image
 
   instances = {
-    for zone in var.zones : zone => {
+    for zone, config in var.zones : zone => {
       name         = "${var.prefix}-fgt-nsi-${zone}"
       zone         = zone
       machine_type = var.fortigate_machine_type
@@ -95,7 +95,7 @@ module "fortigates" {
         admin_pass        = var.admin_password
         fmg_ip            = var.fmg_ip
         fmg               = var.fmg
-        flx_tok           = try(var.instance_configs[zone].flx_tok, "")
+        flx_tok           = config.flx_tok != null ? config.flx_tok : ""
         mgmt_gw           = google_compute_subnetwork.subnets["management_central"].gateway_address
         insp_gw           = google_compute_subnetwork.subnets["inspection_central"].gateway_address
         ilb_ip            = google_compute_address.ilb_ip.address
