@@ -1,0 +1,93 @@
+project = "project_name"
+region  = "region_name"
+zone    = "az1 name"
+zone2   = "az2 name"
+
+# Prefixed to all resources
+prefix = "resource-prefix"
+
+# Optional: Override default VPC network names (defaults are in variables.tf)
+# vpc_networks = {
+#   untrust_vpc = { name = "custom-untrust-vpc" }
+#   trust_vpc   = { name = "custom-trust-vpc" }
+#   ha_vpc      = { name = "custom-ha-vpc" }
+#   mgmt_vpc    = { name = "custom-mgmt-vpc" }
+# }
+
+# Optional: Override default subnet configuration (defaults are in variables.tf)
+# subnets = {
+#   untrust-subnet-1 = {
+#     name       = "custom-untrust-subnet-1"
+#     cidr_range = "10.10.1.0/24"
+#     vpc_key    = "untrust_vpc"
+#   }
+#   trust-subnet-1 = {
+#     name       = "custom-trust-subnet-1"
+#     cidr_range = "10.10.2.0/24"
+#     vpc_key    = "trust_vpc"
+#   }
+#   ha-subnet-1 = {
+#     name       = "custom-ha-subnet-1"
+#     cidr_range = "10.10.3.0/24"
+#     vpc_key    = "ha_vpc"
+#   }
+#   mgmt-subnet-1 = {
+#     name       = "custom-mgmt-subnet-1"
+#     cidr_range = "10.10.4.0/24"
+#     vpc_key    = "mgmt_vpc"
+#   }
+# }
+
+# FortiGate image and instance type
+# "latest" selects the newest published image for the chosen license type.
+# Set "76" or "80" to select the latest patch in that FortiOS image family.
+fortigate_version      = "latest"
+fortigate_license_type = "byol" # "byol" for flex/byol licensing, "payg" for PAYG
+
+# Optional: pin an exact image instead of tracking a family or the latest release.
+# This overrides fortigate_version and fortigate_license_type.
+# 7.4.12 BYOL: projects/fortigcp-project-001/global/images/fortinet-fgt-7412-20260511-001-w-license
+# 7.4.12 PAYG: projects/fortigcp-project-001/global/images/fortinet-fgtondemand-7412-20260511-001-w-license
+# 7.6.7 BYOL: projects/fortigcp-project-001/global/images/fortinet-fgt-767-20260604-001-w-license
+# 7.6.7 PAYG: projects/fortigcp-project-001/global/images/fortinet-fgtondemand-767-20260604-001-w-license
+# fortigate_vm_image = "projects/fortigcp-project-001/global/images/fortinet-fgt-768-20261016-001-w-license"
+
+# Machine type - supports six families:
+# n1-standard: Intel processors, uses pd-standard disks (e.g., n1-standard-4)
+# n2-standard: Intel processors, standard performance, uses pd-standard disks (e.g., n2-standard-4, n2-standard-8)
+# n2d-standard: AMD processors, uses pd-standard disks (e.g., n2d-standard-4)
+# c3d-standard: AMD processors, uses hyperdisk-balanced disks (e.g., c3d-standard-4)
+# c4-standard: Intel processors, compute-optimized performance, uses hyperdisk-balanced (e.g., c4-standard-4, c4-standard-8)
+# c4a-standard: AMD processors, compute-optimized performance, uses hyperdisk-balanced (e.g., c4a-standard-4, c4a-standard-8)
+fortigate_machine_type = "n2-standard-4"
+
+# Optional FortiGate configuration (both default to false).
+enable_fips_ciphers = false # Enable FIPS cipher mode, not full FIPS-CC mode.
+enable_loopback     = false # Move the external load balancer probe address from port1 to lo0.
+
+fortigate_license_files = {
+  fgt1_instance = { name = null }
+  fgt2_instance = { name = null }
+}
+license_type = "flex" # can be byol, flex, or payg, make sure the license is correct for the sku
+flex_tokens  = ["token1", "token2"]
+admin_port   = 8443
+fgt_password = "fortinet"
+ha_password  = "changeme"
+
+# Optional: Add alias IP ranges to the trust VPC network interfaces
+# trust_alias_ip_ranges = {
+#   fgt1 = [
+#     {
+#       ip_cidr_range = "10.0.2.100/32"
+#     },
+#     {
+#       ip_cidr_range = "10.0.2.101/32"
+#     }
+#   ]
+#   fgt2 = [
+#     {
+#       ip_cidr_range = "10.0.2.200/32"
+#     }
+#   ]
+# }

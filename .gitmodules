@@ -1,6 +1,0 @@
-[submodule "terraform/gcp-fgt-a-p"]
-	path = terraform/gcp-fgt-a-p
-	url = https://github.com/fortidg/gcp-fgt-a-p-new.git
-[submodule "terraform/gcp-fgt-a-a"]
-	path = terraform/gcp-fgt-a-a
-	url = https://github.com/fortidg/gcp-fgt-a_a.git

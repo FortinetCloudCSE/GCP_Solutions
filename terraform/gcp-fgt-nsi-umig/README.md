@@ -146,7 +146,7 @@ All of the test infrastructure is controlled by `deploy_web_servers` (default `t
 
 ### 1. Clone and Setup
 ```bash
-git clone --recurse-submodules https://github.com/FortinetCloudCSE/GCP_Solutions.git
+git clone https://github.com/FortinetCloudCSE/GCP_Solutions.git
 cd GCP_Solutions/terraform/gcp-fgt-nsi-umig
 ```
 
