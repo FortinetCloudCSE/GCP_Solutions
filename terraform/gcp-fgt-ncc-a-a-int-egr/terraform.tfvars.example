@@ -1,0 +1,26 @@
+project = "my-project"
+region  = "us-central1"
+zone    = "us-central1-a"
+zone2   = "us-central1-b"
+prefix  = "fgt-ncc-aa"
+
+fortigate_version      = "76"
+fortigate_license_type = "byol"
+fortigate_machine_type = "n2-standard-4"
+
+license_type = "flex"
+flex_tokens  = ["replace-with-token-1", "replace-with-token-2"]
+fortigate_license_files = {
+  fgt1_instance = { name = null }
+  fgt2_instance = { name = null }
+}
+
+admin_port   = 8443
+fgt_password = "replace-with-strong-password"
+
+# Optional. These ranges must not overlap Trust (10.15.1.0/24), Untrust
+# (10.15.0.0/24), or any other spoke subnet.
+application_subnet_cidrs = {
+  app1 = "10.15.2.0/24"
+  app2 = "10.15.3.0/24"
+}

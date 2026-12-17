@@ -1,0 +1,19 @@
+#cloud-config
+write_files:
+  - path: /usr/local/sbin/install-test-packages.sh
+    owner: root:root
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      for attempt in $(seq 1 30); do
+        if apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y apache2 iperf; then
+          systemctl enable --now apache2
+          exit 0
+        fi
+        sleep 30
+      done
+      echo 'Could not install apache2 and iperf after 30 attempts' >&2
+      exit 1
+runcmd:
+  - [bash, /usr/local/sbin/install-test-packages.sh]
